@@ -26,7 +26,9 @@ The plugin also ships a skill, `housewarm-recipes`, that teaches Claude how to w
 /plugin install housewarm-recipes@housewarm
 ```
 
-**Any MCP client** (Claude Desktop, Cursor, and so on): clone the repository and run the server with Node 20 or later. It has no dependencies to install.
+**Claude Desktop** (one file): download `housewarm-recipes-mcp-0.1.0.mcpb` from the [latest release](https://github.com/janustsen/housewarm-recipes-mcp/releases/latest) and open it; you choose the recipes folder.
+
+**Any MCP client** (Cursor, and so on): clone the repository and run the server with Node 20 or later. It has no dependencies to install.
 
 ```json
 {

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.janustsen/housewarm-recipes",
+  "title": "Housewarm recipes",
+  "description": "Read, validate, scaffold and write Housewarm recipes: JSON files that describe where apps keep settings.",
+  "version": "0.1.0",
+  "websiteUrl": "https://housewarm.ai",
+  "repository": { "url": "https://github.com/janustsen/housewarm-recipes-mcp", "source": "github" },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/janustsen/housewarm-recipes-mcp/releases/download/v0.1.0/housewarm-recipes-mcp-0.1.0.mcpb",
+      "fileSha256": "a2c31a409321b54ba1e35ab14e0c95e3c602ac1d6c81e3babc3d6620c87104f8",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        { "name": "HOUSEWARM_RECIPES_DIR", "description": "Folder where recipe .json files are read and written.", "isRequired": true }
+      ]
+    }
+  ]
+}
