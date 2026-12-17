@@ -1,0 +1,19 @@
+{
+  "name": "housewarm-recipes-mcp",
+  "version": "0.1.0",
+  "description": "MCP server and Claude plugin to read, validate, scaffold and write Housewarm recipes.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Janus Tsen",
+  "repository": { "type": "git", "url": "git+https://github.com/janustsen/housewarm-recipes-mcp.git" },
+  "homepage": "https://housewarm.ai",
+  "bin": { "housewarm-recipes-mcp": "server/index.mjs" },
+  "files": ["server", "schema", "examples", "skills", ".claude-plugin", ".mcp.json", "README.md", "LICENSE"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1"
+  }
+}

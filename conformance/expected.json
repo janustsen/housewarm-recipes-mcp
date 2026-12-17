@@ -1,0 +1,71 @@
+{
+  "comment": "Each invalid file must be rejected, and the issues a validator reports must include these codes (a validator may report more).",
+  "invalid": {
+    "not-json": [
+      "malformed"
+    ],
+    "duplicate-key": [
+      "malformed"
+    ],
+    "unsupported-schema-version": [
+      "unsupportedSchemaVersion"
+    ],
+    "unknown-field": [
+      "unknownField"
+    ],
+    "unknown-step-kind": [
+      "unknownField"
+    ],
+    "credential-path": [
+      "credentialPath"
+    ],
+    "write-outside-allowlist": [
+      "outsideAllowlist"
+    ],
+    "broad-allowlist": [
+      "broadAllowlist"
+    ],
+    "apply-without-capture": [
+      "applyWithoutCapture"
+    ],
+    "code-file-no-plan-row-shell": [
+      "codeFileWithoutPlanRow"
+    ],
+    "code-file-no-plan-row-agent-connection": [
+      "codeFileWithoutPlanRow"
+    ],
+    "user-value-email": [
+      "userValue"
+    ],
+    "user-value-home-path": [
+      "userValue"
+    ],
+    "user-value-hex-token": [
+      "userValue"
+    ],
+    "broken-reference": [
+      "brokenReference"
+    ],
+    "bad-combination": [
+      "badCombination"
+    ],
+    "duplicate-source-id": [
+      "duplicateID"
+    ],
+    "set-from-not-read": [
+      "brokenReference"
+    ],
+    "version-gated-field": [
+      "unknownField"
+    ],
+    "unsafe-path-parent": [
+      "unsafePath"
+    ],
+    "literal-keystroke": [
+      "unsafeScreenStep"
+    ],
+    "no-capture-steps": [
+      "malformed"
+    ]
+  }
+}

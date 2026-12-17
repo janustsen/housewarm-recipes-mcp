@@ -1,0 +1,42 @@
+{
+  "manifest_version": "0.3",
+  "name": "housewarm-recipes",
+  "display_name": "Housewarm recipes",
+  "version": "0.1.0",
+  "description": "Read, validate, scaffold and write Housewarm recipes: small JSON files that describe where an app keeps its settings.",
+  "long_description": "An MCP server for the open Housewarm recipe format. A recipe says where an app keeps its settings and how to read, compare and write them; it never holds values, secrets or code. Tools: recipe_validate, recipe_read, recipe_write, recipe_scaffold, recipe_examples and recipe_schema. Works on local .json files inside one folder you choose; makes no network calls.",
+  "author": { "name": "Janus Tsen" },
+  "repository": { "type": "git", "url": "https://github.com/janustsen/housewarm-recipes-mcp.git" },
+  "homepage": "https://housewarm.ai",
+  "documentation": "https://github.com/janustsen/housewarm-recipe-format",
+  "support": "https://github.com/janustsen/housewarm-recipes-mcp/issues",
+  "license": "MIT",
+  "keywords": ["housewarm", "recipes", "settings", "config", "macos"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.mjs"],
+      "env": { "HOUSEWARM_RECIPES_DIR": "${user_config.recipes_dir}" }
+    }
+  },
+  "user_config": {
+    "recipes_dir": {
+      "type": "directory",
+      "title": "Recipes folder",
+      "description": "The folder where recipe .json files are read and written.",
+      "required": true,
+      "default": "${HOME}/Documents"
+    }
+  },
+  "tools": [
+    { "name": "recipe_validate", "description": "Check a recipe against the schema and every rule of the format." },
+    { "name": "recipe_read", "description": "Read a recipe file with its issues and a summary." },
+    { "name": "recipe_write", "description": "Validate a recipe and write it as a .json file." },
+    { "name": "recipe_scaffold", "description": "Draft a valid starting recipe for one settings file, folder or preferences domain." },
+    { "name": "recipe_examples", "description": "List or return the bundled example recipes." },
+    { "name": "recipe_schema", "description": "Return the JSON Schema for a version 3 recipe." }
+  ],
+  "compatibility": { "platforms": ["darwin", "win32", "linux"], "runtimes": { "node": ">=20.0.0" } }
+}

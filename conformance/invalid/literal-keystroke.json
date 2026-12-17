@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 3,
+  "id": "com.example.Chatty",
+  "app": {
+    "name": "Chatty",
+    "bundleIdentifier": "com.example.Chatty"
+  },
+  "find": {
+    "appPaths": [
+      "/Applications/Chatty.app"
+    ]
+  },
+  "allowlist": [],
+  "partial": true,
+  "sources": [
+    {
+      "id": "bots-screen",
+      "label": "Bots listed on screen",
+      "kind": "config",
+      "format": "fields",
+      "location": {
+        "screen": {
+          "read": [
+            {
+              "keystroke": {
+                "keys": "hunter2"
+              }
+            },
+            {
+              "press": {
+                "target": {
+                  "role": "button",
+                  "label": "Bots"
+                }
+              }
+            },
+            {
+              "wait": {
+                "target": {
+                  "role": "table",
+                  "label": "Bots"
+                }
+              }
+            },
+            {
+              "readList": {
+                "target": {
+                  "role": "table",
+                  "label": "Bots"
+                },
+                "into": "bots"
+              }
+            },
+            {
+              "read": {
+                "target": {
+                  "role": "popUpButton",
+                  "label": "Default model"
+                },
+                "into": "defaultModel"
+              }
+            }
+          ],
+          "write": [
+            {
+              "menu": {
+                "path": [
+                  "Chatty",
+                  "Settings…"
+                ]
+              }
+            },
+            {
+              "setFrom": {
+                "target": {
+                  "role": "popUpButton",
+                  "label": "Default model"
+                },
+                "field": "defaultModel"
+              }
+            }
+          ]
+        }
+      },
+      "category": "agents",
+      "categories": {
+        "defaultModel": "models"
+      },
+      "note": "An app that keeps its bots where no file can be read: the recipe replays screen steps. No step types literal text."
+    }
+  ],
+  "capture": [
+    {
+      "source": "bots-screen",
+      "method": "screen"
+    }
+  ],
+  "diff": [
+    {
+      "source": "bots-screen",
+      "by": "keys"
+    }
+  ],
+  "apply": {
+    "steps": [
+      {
+        "source": "bots-screen",
+        "write": "screen"
+      }
+    ]
+  }
+}

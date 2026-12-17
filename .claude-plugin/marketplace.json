@@ -1,0 +1,15 @@
+{
+  "name": "housewarm",
+  "description": "Plugins for working with Housewarm recipes.",
+  "owner": { "name": "Janus Tsen" },
+  "plugins": [
+    {
+      "name": "housewarm-recipes",
+      "source": "./",
+      "description": "Read, validate, scaffold and write Housewarm recipes: small JSON files that describe where an app keeps its settings.",
+      "homepage": "https://housewarm.ai",
+      "license": "MIT",
+      "keywords": ["housewarm", "recipes", "mcp", "settings", "macos"]
+    }
+  ]
+}

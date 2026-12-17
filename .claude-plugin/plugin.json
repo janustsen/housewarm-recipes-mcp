@@ -1,0 +1,10 @@
+{
+  "name": "housewarm-recipes",
+  "version": "0.1.0",
+  "description": "Read, validate, scaffold and write Housewarm recipes: small JSON files that describe where an app keeps its settings, with no values, secrets or code.",
+  "author": { "name": "Janus Tsen" },
+  "homepage": "https://housewarm.ai",
+  "repository": "https://github.com/janustsen/housewarm-recipes-mcp",
+  "license": "MIT",
+  "keywords": ["housewarm", "recipes", "mcp", "settings", "dotfiles", "macos", "config-sync"]
+}

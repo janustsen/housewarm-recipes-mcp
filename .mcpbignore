@@ -1,0 +1,12 @@
+node_modules
+test
+conformance
+.git
+.github
+.claude-plugin
+.mcp.json
+server.json
+package-lock.json
+*.mcpb
+scripts
+.mcpbignore

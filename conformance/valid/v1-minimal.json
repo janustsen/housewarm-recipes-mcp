@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "com.example.Plain",
+  "app": {
+    "name": "Plain",
+    "bundleIdentifier": "com.example.Plain"
+  },
+  "find": {
+    "appPaths": [
+      "/Applications/Plain.app"
+    ]
+  },
+  "allowlist": [
+    "~/.config/plain/settings.json"
+  ],
+  "sources": [
+    {
+      "id": "settings",
+      "label": "Plain settings",
+      "kind": "config",
+      "format": "json",
+      "location": {
+        "file": {
+          "path": "~/.config/plain/settings.json"
+        }
+      },
+      "fields": [
+        "theme",
+        "fontSize"
+      ]
+    }
+  ],
+  "capture": [
+    {
+      "source": "settings",
+      "method": "parse"
+    }
+  ],
+  "diff": [
+    {
+      "source": "settings",
+      "by": "keys"
+    }
+  ],
+  "apply": {
+    "steps": [
+      {
+        "source": "settings",
+        "write": "setKeys"
+      }
+    ]
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/janustsen/housewarm-recipe-format/main/schema/recipe.v3.schema.json",
+  "title": "Housewarm recipe, schema version 3",
+  "description": "One recipe describes where one app keeps its settings and how to read, compare and write them. It carries no values. This schema checks the shape; SPEC.md lists the further rules a validator must apply (references, paths, allowlist, user values).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "app", "find", "allowlist", "sources", "capture", "diff"],
+  "properties": {
+    "schemaVersion": {
+      "description": "3 for new recipes. 1 and 2 are older shapes that a reader still accepts; they lack the fields listed in SPEC.md section 'Versions'.",
+      "enum": [1, 2, 3]
+    },
+    "id": { "$ref": "#/$defs/identifier" },
+    "app": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "bundleIdentifier"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "bundleIdentifier": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "find": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["appPaths"],
+      "properties": {
+        "appPaths": { "type": "array", "items": { "$ref": "#/$defs/path" } },
+        "instances": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "under", "matching"],
+          "properties": {
+            "name": { "$ref": "#/$defs/identifier" },
+            "under": { "$ref": "#/$defs/path" },
+            "matching": { "type": "array", "items": { "$ref": "#/$defs/glob" } }
+          }
+        }
+      }
+    },
+    "allowlist": { "type": "array", "items": { "$ref": "#/$defs/path" } },
+    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } },
+    "capture": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/captureStep" } },
+    "diff": { "type": "array", "items": { "$ref": "#/$defs/diffStep" } },
+    "apply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["steps"],
+      "properties": {
+        "requiresAppClosed": { "type": "boolean" },
+        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/applyStep" } }
+      }
+    },
+    "planRows": { "type": "array", "items": { "$ref": "#/$defs/planRow" } },
+    "layout": { "$ref": "#/$defs/layout" },
+    "partial": {
+      "description": "Version 3. True when the recipe covers only part of the app, for example because only some of its settings are described.",
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+    },
+    "path": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "glob": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9._ *?-]+$" },
+    "keyPath": {
+      "description": "Dot-separated key names. A literal dot inside one key is written \\. ; * stands for one whole segment. At most 8 segments.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[A-Za-z0-9_*. \\\\-]+$"
+    },
+    "category": {
+      "enum": ["agents", "rules", "skills", "connectors", "models", "appearance", "behaviour", "keyboard", "content", "other"]
+    },
+    "element": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role"],
+      "properties": {
+        "role": { "type": "string", "pattern": "^[A-Za-z]{2,30}$" },
+        "label": { "type": "string", "maxLength": 80 }
+      }
+    },
+    "screenStep": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "keystroke": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["keys"],
+          "properties": { "keys": { "type": "string", "maxLength": 40 } }
+        },
+        "menu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": {
+            "path": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "type": "string", "maxLength": 60 } }
+          }
+        },
+        "press": { "$ref": "#/$defs/targetOnly" },
+        "wait": { "$ref": "#/$defs/targetOnly" },
+        "read": { "$ref": "#/$defs/targetInto" },
+        "readList": { "$ref": "#/$defs/targetInto" },
+        "setFrom": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["target", "field"],
+          "properties": {
+            "target": { "$ref": "#/$defs/element" },
+            "field": { "$ref": "#/$defs/identifier" }
+          }
+        },
+        "readControls": { "type": "object", "additionalProperties": false, "maxProperties": 0 },
+        "setControls": { "type": "object", "additionalProperties": false, "maxProperties": 0 }
+      },
+      "additionalProperties": false
+    },
+    "targetOnly": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target"],
+      "properties": { "target": { "$ref": "#/$defs/element" } }
+    },
+    "targetInto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "into"],
+      "properties": {
+        "target": { "$ref": "#/$defs/element" },
+        "into": { "$ref": "#/$defs/identifier" }
+      }
+    },
+    "location": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": { "path": { "$ref": "#/$defs/path" } }
+        },
+        "directory": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["path"],
+          "properties": {
+            "path": { "$ref": "#/$defs/path" },
+            "include": { "type": "array", "items": { "$ref": "#/$defs/glob" } },
+            "exclude": { "type": "array", "items": { "$ref": "#/$defs/glob" } }
+          }
+        },
+        "preferences": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["domain"],
+          "properties": { "domain": { "$ref": "#/$defs/identifier" } }
+        },
+        "screen": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["read"],
+          "properties": {
+            "read": { "type": "array", "items": { "$ref": "#/$defs/screenStep" } },
+            "write": { "type": "array", "items": { "$ref": "#/$defs/screenStep" } }
+          }
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["appVersion", "items"],
+      "properties": {
+        "appVersion": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$" },
+        "isPartial": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["path", "kind"],
+            "properties": {
+              "path": { "type": "array", "minItems": 1, "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 80 } },
+              "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "kind": { "enum": ["toggle", "popUp", "text", "slider", "list", "other"] }
+            }
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "kind", "format", "location"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "enum": ["config", "content"] },
+        "format": { "enum": ["json", "toml", "plist", "sqlite", "text", "tree", "defaults", "fields", "keyValue"] },
+        "location": { "$ref": "#/$defs/location" },
+        "fields": { "type": "array", "items": { "$ref": "#/$defs/keyPath" } },
+        "secretFields": { "type": "array", "items": { "$ref": "#/$defs/keyPath" } },
+        "runsCode": { "enum": ["shellStartup", "launchItem", "agentConnection", "appExtension", "agentRules"] },
+        "note": { "type": "string", "maxLength": 240 },
+        "controls": { "$ref": "#/$defs/controls" },
+        "extensionStore": { "enum": ["chromeWebStore"] },
+        "category": { "$ref": "#/$defs/category" },
+        "categories": {
+          "description": "Version 3. Maps a field pattern (a key path; * is one segment) to a category, for a source that mixes kinds.",
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/category" }
+        }
+      }
+    },
+    "captureStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "method"],
+      "properties": {
+        "source": { "$ref": "#/$defs/identifier" },
+        "method": { "enum": ["parse", "copy", "names", "copyDatabase", "screen"] }
+      }
+    },
+    "diffStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "by"],
+      "properties": {
+        "source": { "$ref": "#/$defs/identifier" },
+        "by": { "enum": ["keys", "bytes", "names"] },
+        "ignore": { "type": "array", "items": { "$ref": "#/$defs/keyPath" } }
+      }
+    },
+    "applyStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "write"],
+      "properties": {
+        "source": { "$ref": "#/$defs/identifier" },
+        "write": { "enum": ["setKeys", "replace", "screen"] }
+      }
+    },
+    "planRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "source", "title", "reason"],
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "source": { "$ref": "#/$defs/identifier" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "expansion": { "enum": ["codeFile", "outsideAllowlist"] }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parts"],
+      "properties": {
+        "workspace": { "enum": ["threadWithThumbnailSidebar"] },
+        "parts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "role", "label", "source", "field"],
+            "properties": {
+              "id": { "$ref": "#/$defs/identifier" },
+              "role": { "enum": ["appearance", "theme", "textSize", "arrangement", "panel"] },
+              "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "source": { "$ref": "#/$defs/identifier" },
+              "field": { "type": "string", "minLength": 1, "maxLength": 200 },
+              "edge": { "enum": ["left", "right", "top", "bottom"] }
+            }
+          }
+        },
+        "fixedPanels": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "edge"],
+            "properties": {
+              "id": { "$ref": "#/$defs/identifier" },
+              "label": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "edge": { "enum": ["left", "right", "top", "bottom"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

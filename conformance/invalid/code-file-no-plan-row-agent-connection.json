@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 3,
+  "id": "com.example.AgentEditor",
+  "app": {
+    "name": "Agent Editor",
+    "bundleIdentifier": "com.example.AgentEditor"
+  },
+  "find": {
+    "appPaths": [
+      "/Applications/Agent Editor.app"
+    ]
+  },
+  "allowlist": [
+    "~/.agent-editor/mcp.json",
+    "~/.agent-editor/commands"
+  ],
+  "sources": [
+    {
+      "id": "mcp",
+      "label": "MCP servers",
+      "kind": "config",
+      "format": "json",
+      "location": {
+        "file": {
+          "path": "~/.agent-editor/mcp.json"
+        }
+      },
+      "fields": [
+        "mcpServers"
+      ],
+      "secretFields": [
+        "mcpServers.*.env",
+        "mcpServers.*.env.*",
+        "mcpServers.*.headers",
+        "mcpServers.*.headers.*"
+      ],
+      "runsCode": "agentConnection",
+      "category": "connectors",
+      "note": "Each entry names a command the editor starts. Environment values and headers are secrets and must never be copied as plain text."
+    },
+    {
+      "id": "commands",
+      "label": "Slash commands",
+      "kind": "config",
+      "format": "tree",
+      "location": {
+        "directory": {
+          "path": "~/.agent-editor/commands",
+          "include": [
+            "*.md"
+          ]
+        }
+      },
+      "runsCode": "appExtension",
+      "category": "skills"
+    }
+  ],
+  "capture": [
+    {
+      "source": "mcp",
+      "method": "parse"
+    },
+    {
+      "source": "commands",
+      "method": "copy"
+    }
+  ],
+  "diff": [
+    {
+      "source": "mcp",
+      "by": "keys"
+    },
+    {
+      "source": "commands",
+      "by": "names"
+    }
+  ],
+  "apply": {
+    "steps": [
+      {
+        "source": "mcp",
+        "write": "setKeys"
+      },
+      {
+        "source": "commands",
+        "write": "replace"
+      }
+    ]
+  }
+}

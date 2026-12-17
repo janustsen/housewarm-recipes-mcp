@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 2,
+  "id": "com.example.Termix",
+  "app": {
+    "name": "Termix",
+    "bundleIdentifier": "com.example.Termix"
+  },
+  "find": {
+    "appPaths": [
+      "/Applications/Termix.app",
+      "~/Applications/Termix.app"
+    ]
+  },
+  "allowlist": [
+    "~/.config/termix/config"
+  ],
+  "sources": [
+    {
+      "id": "config",
+      "label": "Termix settings",
+      "kind": "config",
+      "format": "keyValue",
+      "location": {
+        "file": {
+          "path": "~/.config/termix/config"
+        }
+      },
+      "fields": [
+        "theme",
+        "font-family",
+        "font-size",
+        "background-opacity",
+        "cursor-style",
+        "copy-on-select",
+        "keybind"
+      ],
+      "category": "appearance",
+      "categories": {
+        "copy-on-select": "behaviour",
+        "keybind": "keyboard"
+      },
+      "note": "key = value lines. theme is a theme name; font-size is in points; background-opacity runs from 0 to 1."
+    }
+  ],
+  "capture": [
+    {
+      "source": "config",
+      "method": "parse"
+    }
+  ],
+  "diff": [
+    {
+      "source": "config",
+      "by": "keys"
+    }
+  ],
+  "apply": {
+    "steps": [
+      {
+        "source": "config",
+        "write": "setKeys"
+      }
+    ]
+  }
+}

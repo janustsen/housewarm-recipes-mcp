@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 3,
+  "id": "com.example.Journal",
+  "app": {
+    "name": "Journal",
+    "bundleIdentifier": "com.example.Journal"
+  },
+  "find": {
+    "appPaths": [
+      "/Applications/Journal.app"
+    ]
+  },
+  "allowlist": [
+    "~/.config/journal"
+  ],
+  "sources": [
+    {
+      "id": "settings",
+      "label": "Journal settings",
+      "kind": "config",
+      "format": "json",
+      "location": {
+        "file": {
+          "path": "~/.config/journal/settings.json"
+        }
+      },
+      "fields": [
+        "theme",
+        "editor",
+        "shortcuts",
+        "integrations",
+        "apiKeys"
+      ],
+      "secretFields": [
+        "apiKeys",
+        "apiKeys.*",
+        "integrations.*.token"
+      ],
+      "category": "behaviour",
+      "categories": {
+        "theme": "appearance",
+        "editor.font": "appearance",
+        "shortcuts": "keyboard",
+        "integrations": "connectors",
+        "apiKeys": "models"
+      },
+      "note": "Copied from /Users/someone/Documents."
+    },
+    {
+      "id": "helpers",
+      "label": "Saved helpers",
+      "kind": "config",
+      "format": "tree",
+      "location": {
+        "directory": {
+          "path": "~/.config/journal/assistants",
+          "include": [
+            "*.json"
+          ]
+        }
+      },
+      "category": "agents"
+    },
+    {
+      "id": "agent-guidance",
+      "label": "Guidance for agents working in Journal",
+      "kind": "config",
+      "format": "text",
+      "location": {
+        "file": {
+          "path": "~/.config/journal/AGENTS.md"
+        }
+      },
+      "runsCode": "agentRules",
+      "category": "rules"
+    }
+  ],
+  "capture": [
+    {
+      "source": "settings",
+      "method": "parse"
+    },
+    {
+      "source": "helpers",
+      "method": "copy"
+    },
+    {
+      "source": "agent-guidance",
+      "method": "copy"
+    }
+  ],
+  "diff": [
+    {
+      "source": "settings",
+      "by": "keys",
+      "ignore": [
+        "editor.lastOpened"
+      ]
+    },
+    {
+      "source": "helpers",
+      "by": "names"
+    },
+    {
+      "source": "agent-guidance",
+      "by": "bytes"
+    }
+  ],
+  "apply": {
+    "requiresAppClosed": true,
+    "steps": [
+      {
+        "source": "settings",
+        "write": "setKeys"
+      },
+      {
+        "source": "helpers",
+        "write": "replace"
+      },
+      {
+        "source": "agent-guidance",
+        "write": "replace"
+      }
+    ]
+  },
+  "planRows": [
+    {
+      "id": "guidance-reaches-agents",
+      "source": "agent-guidance",
+      "title": "Carry the agent guidance file",
+      "reason": "An agent that can run commands follows this file, so the person confirms it."
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 2,
+  "id": "com.example.Dashboard",
+  "app": {
+    "name": "Dashboard",
+    "bundleIdentifier": "com.example.Dashboard"
+  },
+  "find": {
+    "appPaths": [
+      "/Applications/Dashboard.app"
+    ]
+  },
+  "allowlist": [],
+  "sources": [
+    {
+      "id": "window-state",
+      "label": "Window layout",
+      "kind": "config",
+      "format": "defaults",
+      "location": {
+        "preferences": {
+          "domain": "com.example.Dashboard"
+        }
+      },
+      "fields": [
+        "Left Rail Shown",
+        "Details Pane Shown",
+        "Header.Dense"
+      ],
+      "note": "Which panes are visible. Key names contain spaces."
+    },
+    {
+      "id": "preferences-window",
+      "label": "Preferences window",
+      "kind": "config",
+      "format": "fields",
+      "location": {
+        "screen": {
+          "read": [
+            {
+              "keystroke": {
+                "keys": "cmd+comma"
+              }
+            },
+            {
+              "readControls": {}
+            }
+          ],
+          "write": [
+            {
+              "keystroke": {
+                "keys": "cmd+comma"
+              }
+            },
+            {
+              "setControls": {}
+            }
+          ]
+        }
+      },
+      "controls": {
+        "appVersion": "2.0.3",
+        "items": [
+          {
+            "path": [
+              "Startup",
+              "Open at login"
+            ],
+            "label": "Open at login",
+            "kind": "toggle"
+          },
+          {
+            "path": [
+              "Look",
+              "Colour scheme"
+            ],
+            "label": "Colour scheme",
+            "kind": "popUp"
+          },
+          {
+            "path": [
+              "Look",
+              "Reading size"
+            ],
+            "label": "Reading size",
+            "kind": "slider"
+          },
+          {
+            "path": [
+              "Hotkeys",
+              "Show dashboard"
+            ],
+            "label": "Show dashboard",
+            "kind": "text"
+          },
+          {
+            "path": [
+              "Hotkeys",
+              "Pinned boards"
+            ],
+            "label": "Pinned boards",
+            "kind": "list"
+          }
+        ]
+      },
+      "note": "Listed from a scan of version 2.0.3. The list is the map; values are what a capture reads."
+    }
+  ],
+  "capture": [
+    {
+      "source": "window-state",
+      "method": "parse"
+    },
+    {
+      "source": "preferences-window",
+      "method": "screen"
+    }
+  ],
+  "diff": [
+    {
+      "source": "window-state",
+      "by": "keys"
+    },
+    {
+      "source": "preferences-window",
+      "by": "keys"
+    }
+  ],
+  "apply": {
+    "steps": [
+      {
+        "source": "window-state",
+        "write": "setKeys"
+      },
+      {
+        "source": "preferences-window",
+        "write": "screen"
+      }
+    ]
+  },
+  "layout": {
+    "parts": [
+      {
+        "id": "scheme",
+        "role": "theme",
+        "label": "Colour scheme",
+        "source": "preferences-window",
+        "field": "Look > Colour scheme"
+      },
+      {
+        "id": "reading-size",
+        "role": "textSize",
+        "label": "Reading size",
+        "source": "preferences-window",
+        "field": "Look > Reading size"
+      },
+      {
+        "id": "left-rail",
+        "role": "panel",
+        "label": "Left rail",
+        "source": "window-state",
+        "field": "Left Rail Shown",
+        "edge": "left"
+      },
+      {
+        "id": "details",
+        "role": "panel",
+        "label": "Details pane",
+        "source": "window-state",
+        "field": "Details Pane Shown",
+        "edge": "right"
+      },
+      {
+        "id": "header",
+        "role": "arrangement",
+        "label": "Header",
+        "source": "window-state",
+        "field": "Header.Dense"
+      }
+    ]
+  }
+}

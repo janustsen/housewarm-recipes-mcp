@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 3,
+  "id": "com.example.Browsey",
+  "app": { "name": "Browsey", "bundleIdentifier": "com.example.Browsey" },
+  "find": {
+    "appPaths": ["/Applications/Browsey.app"],
+    "instances": {
+      "name": "profile",
+      "under": "~/Library/Application Support/Browsey",
+      "matching": ["Default", "Profile *"]
+    }
+  },
+  "allowlist": ["~/Library/Application Support/Browsey"],
+  "partial": true,
+  "sources": [
+    {
+      "id": "preferences",
+      "label": "Browser preferences",
+      "kind": "config",
+      "format": "json",
+      "location": { "file": { "path": "~/Library/Application Support/Browsey/{profile}/Preferences" } },
+      "fields": ["browser.theme", "browser.startup", "homepage"],
+      "secretFields": ["sync", "sync.*"],
+      "category": "appearance",
+      "categories": { "browser.startup": "behaviour", "homepage": "behaviour" },
+      "note": "One file per profile. The file also holds account and sync state, which fields keeps out."
+    },
+    {
+      "id": "bookmarks",
+      "label": "Bookmarks",
+      "kind": "content",
+      "format": "json",
+      "location": { "file": { "path": "~/Library/Application Support/Browsey/{profile}/Bookmarks" } },
+      "category": "content"
+    },
+    {
+      "id": "history",
+      "label": "History",
+      "kind": "content",
+      "format": "sqlite",
+      "location": { "file": { "path": "~/Library/Application Support/Browsey/{profile}/History" } },
+      "category": "content",
+      "note": "A database the app locks while it runs; it is copied with the database method."
+    },
+    {
+      "id": "extensions",
+      "label": "Extensions",
+      "kind": "config",
+      "format": "tree",
+      "location": { "directory": { "path": "~/Library/Application Support/Browsey/{profile}/Extensions" } },
+      "extensionStore": "chromeWebStore",
+      "runsCode": "appExtension",
+      "category": "skills",
+      "note": "Entry names are store identifiers; the extensions are installed from the store, not copied."
+    }
+  ],
+  "capture": [
+    { "source": "preferences", "method": "parse" },
+    { "source": "bookmarks", "method": "copy" },
+    { "source": "history", "method": "copyDatabase" },
+    { "source": "extensions", "method": "names" }
+  ],
+  "diff": [
+    { "source": "preferences", "by": "keys" },
+    { "source": "bookmarks", "by": "bytes" },
+    { "source": "extensions", "by": "names" }
+  ]
+}
