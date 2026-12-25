@@ -91,7 +91,7 @@ function listExamples() {
 function scaffold(args) {
   const { appName, bundleIdentifier, format, path, domain, fields, category, writable = true, appPaths } = args;
   if (!appName || !bundleIdentifier || !format) throw new ToolError("appName, bundleIdentifier and format are required");
-  const keyed = ["json", "toml", "plist", "keyValue", "defaults"];
+  const keyed = R.KEYED_FORMATS.includes(format);
   const location =
     format === "defaults"
       ? { preferences: { domain: domain ?? bundleIdentifier } }
@@ -105,7 +105,7 @@ function scaffold(args) {
     kind: "config",
     format,
     location,
-    ...(keyed.includes(format) && Array.isArray(fields) && fields.length > 0 ? { fields } : {}),
+    ...(keyed && Array.isArray(fields) && fields.length > 0 ? { fields } : {}),
     category: category ?? "other",
   };
   const recipe = {
@@ -115,11 +115,11 @@ function scaffold(args) {
     find: { appPaths: appPaths ?? [`/Applications/${appName}.app`] },
     allowlist: path && !String(path).includes("{") ? [path] : [],
     sources: [source],
-    capture: [{ source: source.id, method: format === "tree" ? "copy" : keyed.includes(format) ? "parse" : "copy" }],
-    diff: [{ source: source.id, by: format === "tree" ? "names" : keyed.includes(format) ? "keys" : "bytes" }],
+    capture: [{ source: source.id, method: keyed ? "parse" : "copy" }],
+    diff: [{ source: source.id, by: format === "tree" ? "names" : keyed ? "keys" : "bytes" }],
   };
   if (writable && format !== "sqlite") {
-    recipe.apply = { steps: [{ source: source.id, write: keyed.includes(format) ? "setKeys" : "replace" }] };
+    recipe.apply = { steps: [{ source: source.id, write: keyed ? "setKeys" : "replace" }] };
     if (R.runsCode(source, [], 3)) {
       recipe.planRows = [
         {

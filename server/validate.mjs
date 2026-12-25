@@ -90,16 +90,13 @@ function applyRules(recipe) {
   const checkPath = (path, at, kind) => {
     if (kind === "allowlist" && (path === "~" || path === "~/")) {
       add("broadAllowlist", at, "this entry covers the whole home folder");
-      return false;
+      return;
     }
-    let ok = true;
     let unsafe = false;
     const bad = (message) => {
-      ok = false;
       unsafe = true;
       add("unsafePath", at, message);
     };
-    if ([...path].length > 300) bad("a path has at most 300 characters");
     if (/[^\x20-\x7e]/.test(path)) bad("a path uses only printable ASCII characters");
     const homeRelative = path.startsWith("~/");
     const underRoot = kind === "app" && R.APP_ROOTS.some((root) => path.startsWith(root) && path.length > root.length);
@@ -116,14 +113,11 @@ function applyRules(recipe) {
       }
     }
     if ((homeRelative || underRoot) && R.touchesCredential(components, matching)) {
-      ok = false;
       add("credentialPath", at, "this path overlaps a credential location");
     }
     if (kind === "allowlist" && !unsafe && R.isBroadAllowlistEntry(components)) {
-      ok = false;
       add("broadAllowlist", at, "name one specific location under a config root, not a broad folder");
     }
-    return ok;
   };
 
   recipe.find.appPaths.forEach((path, i) => checkPath(path, `find.appPaths[${i}]`, "app"));
@@ -343,13 +337,9 @@ export function validateRecipe(recipe) {
 
 const problem = (error) => finish([{ code: "malformed", path: error.path ?? "", message: error.message }]);
 
-export function parseRecipeText(text) {
-  return parseStrict(text);
-}
-
 export function validateRecipeText(text) {
   try {
-    return validateRecipe(parseRecipeText(text));
+    return validateRecipe(parseStrict(text));
   } catch (error) {
     if (error instanceof JsonProblem) return problem(error);
     throw error;

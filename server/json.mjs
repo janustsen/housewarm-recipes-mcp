@@ -20,7 +20,7 @@ export function decodeUtf8(bytes) {
   }
 }
 
-const formatPath = (segments) => {
+export const formatPath = (segments) => {
   let out = "";
   for (const segment of segments) {
     if (typeof segment === "number") out += `[${segment}]`;

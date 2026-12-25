@@ -1,6 +1,8 @@
 // A small evaluator for the JSON Schema keywords that schema/recipe.v3.schema.json uses.
 // It exists so the plugin has no runtime dependencies; the schema file stays the single source of the shape rules.
 
+import { formatPath } from "./json.mjs";
+
 const pointer = (root, ref) => {
   if (!ref.startsWith("#/")) throw new Error(`unsupported $ref ${ref}`);
   return ref
@@ -14,15 +16,6 @@ const typeOf = (value) => {
   if (Array.isArray(value)) return "array";
   if (Number.isInteger(value)) return "integer";
   return typeof value;
-};
-
-const formatPath = (segments) => {
-  let out = "";
-  for (const segment of segments) {
-    if (typeof segment === "number") out += `[${segment}]`;
-    else out += out ? `.${segment}` : segment;
-  }
-  return out;
 };
 
 export function checkShape(root, value) {

@@ -1,6 +1,6 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, symlinkSync, existsSync, mkdirSync } from "node:fs";
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, symlinkSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -107,5 +107,4 @@ test("a recipe passed as an object is validated without touching disk", async ()
   assert.equal(ok.valid, true);
   const broken = structured(await callTool("recipe_validate", { recipe: { schemaVersion: 9 } }));
   assert.equal(broken.issues[0].code, "unsupportedSchemaVersion");
-  mkdirSync(join(work, "empty"), { recursive: true });
 });
