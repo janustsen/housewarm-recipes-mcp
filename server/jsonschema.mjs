@@ -58,11 +58,11 @@ export function checkShape(root, value) {
       if (schema.minProperties !== undefined && keys.length < schema.minProperties) fail("malformed", `needs at least ${schema.minProperties} keys`);
       if (schema.maxProperties !== undefined && keys.length > schema.maxProperties) fail("malformed", `allows at most ${schema.maxProperties} keys`);
       for (const key of schema.required ?? []) {
-        if (!(key in data)) errors.push({ code: "malformed", path: formatPath([...path, key]), message: "required field is missing" });
+        if (!Object.hasOwn(data, key)) errors.push({ code: "malformed", path: formatPath([...path, key]), message: "required field is missing" });
       }
       const properties = schema.properties ?? {};
       for (const key of keys) {
-        if (key in properties) visit(properties[key], data[key], [...path, key]);
+        if (Object.hasOwn(properties, key)) visit(properties[key], data[key], [...path, key]);
         else if (schema.additionalProperties === false) {
           errors.push({ code: "unknownField", path: formatPath([...path, key]), message: "field is not in the recipe schema" });
         } else if (schema.additionalProperties && typeof schema.additionalProperties === "object") {

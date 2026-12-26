@@ -98,7 +98,7 @@ function applyRules(recipe) {
       add("unsafePath", at, message);
     };
     if (/[^\x20-\x7e]/.test(path)) bad("a path uses only printable ASCII characters");
-    const homeRelative = path.startsWith("~/");
+    const homeRelative = path.startsWith("~/") && path.length > 2;
     const underRoot = kind === "app" && R.APP_ROOTS.some((root) => path.startsWith(root) && path.length > root.length);
     if (!homeRelative && !underRoot) bad(kind === "app" ? "an app path starts with ~/ or an application root" : "a path starts with ~/");
     if (path.includes("//")) bad("a path has no empty component (//)");
@@ -112,7 +112,7 @@ function applyRules(recipe) {
         else if (!instanceName || component.slice(1, -1) !== instanceName) bad("a placeholder must be the instance name");
       }
     }
-    if ((homeRelative || underRoot) && R.touchesCredential(components, matching)) {
+    if ((path.startsWith("~/") || underRoot) && R.touchesCredential(components, matching)) {
       add("credentialPath", at, "this path overlaps a credential location");
     }
     if (kind === "allowlist" && !unsafe && R.isBroadAllowlistEntry(components)) {
@@ -158,7 +158,15 @@ function applyRules(recipe) {
     const keyed = R.KEYED_FORMATS.includes(source.format);
 
     if (locKind === "file") checkPath(source.location.file.path, `${at}.location.file.path`, "source");
-    if (locKind === "directory") checkPath(source.location.directory.path, `${at}.location.directory.path`, "source");
+    if (locKind === "directory") {
+      checkPath(source.location.directory.path, `${at}.location.directory.path`, "source");
+      const dirComponents = R.pathComponents(source.location.directory.path);
+      (source.location.directory.include ?? []).forEach((glob, j) => {
+        if (R.includeGlobTouchesCredential(dirComponents, glob, matching)) {
+          add("credentialPath", `${at}.location.directory.include[${j}]`, "this include glob targets a credential file");
+        }
+      });
+    }
     if (locKind === "preferences" && source.location.preferences.domain.includes("..")) add("invalidIdentifier", `${at}.location.preferences.domain`, "a preferences domain is a plain name");
 
     for (const listName of ["fields", "secretFields"]) {
@@ -181,7 +189,7 @@ function applyRules(recipe) {
           const kind = Object.keys(step)[0];
           const wrongList = (listName === "read" && (kind === "setFrom" || kind === "setControls")) || (listName === "write" && (kind === "read" || kind === "readList" || kind === "readControls"));
           if (wrongList) add("unsafeScreenStep", `${stepAt}.${kind}`, `${kind} belongs in the ${listName === "read" ? "write" : "read"} list`);
-          if (kind === "keystroke" && !R.isValidKeystroke(step.keystroke.keys)) add("unsafeScreenStep", `${stepAt}.keystroke.keys`, "a keystroke is one to three modifiers and one named key");
+          if (kind === "keystroke" && !R.isValidKeystroke(step.keystroke.keys)) add("unsafeScreenStep", `${stepAt}.keystroke.keys`, "a keystroke is one to three modifiers (including cmd or ctrl for non-navigation keys) and one key");
           if ((kind === "read" || kind === "readList") && listName === "read") reads.add(step[kind].into);
           if (kind === "readControls" && listName === "read") hasReadControls = true;
           if ((kind === "readControls" || kind === "setControls") && !source.controls) add("badCombination", `${stepAt}.${kind}`, "readControls and setControls only work on a source that lists its controls");
