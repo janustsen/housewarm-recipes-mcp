@@ -27,7 +27,7 @@
       "title": "Recipes folder",
       "description": "The folder where recipe .json files are read and written.",
       "required": true,
-      "default": "${HOME}/Documents"
+      "default": "${HOME}/Documents/Housewarm Recipes"
     }
   },
   "tools": [

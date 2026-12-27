@@ -124,7 +124,8 @@ export const CREDENTIAL_LOCATIONS = [
 export const CREDENTIAL_FILE_NAMES = ["Login Data", "Login Data For Account", "Cookies", "Extension Cookies", "Web Data", "logins.json", "key4.db", "cookies.sqlite", ".env"];
 
 export function touchesCredential(components, matching = []) {
-  if (components.length === 0 || (components.length === 1 && components[0] === "~")) return false;
+  if (components.length === 0) return false;
+  if (components.length === 1 && components[0] === "~") return true;
   if (CREDENTIAL_LOCATIONS.some((table) => overlapsTable(components, table, matching))) return true;
   const last = components[components.length - 1];
   if (isPlaceholder(last)) {
@@ -132,6 +133,21 @@ export function touchesCredential(components, matching = []) {
   }
   const lower = last.toLowerCase();
   return CREDENTIAL_FILE_NAMES.some((name) => name.toLowerCase() === lower) || lower.startsWith(".env.");
+}
+
+function isGenericIncludeGlob(glob) {
+  const lower = glob.toLowerCase();
+  if (lower.endsWith(".env")) return false;
+  return /^\*(?:\.[a-z0-9_-]+|\.\*)?$/.test(lower);
+}
+
+export function includeGlobTouchesCredential(components, glob, matching = []) {
+  if (!isGenericIncludeGlob(glob)) {
+    return CREDENTIAL_FILE_NAMES.some((name) => globMatches(glob, name)) || globCanStartWith(glob, ".env.");
+  }
+  const inBrowserRoot = BROWSER_SUPPORT_ROOTS.some((root) => overlapsTable(components, home(...APPLICATION_SUPPORT, ...root), matching));
+  if (!inBrowserRoot) return false;
+  return CREDENTIAL_FILE_NAMES.some((name) => globMatches(glob, name));
 }
 
 export function isBroadAllowlistEntry(components) {
@@ -199,6 +215,7 @@ const AGENT_CONNECTIONS = [
   home(".claude", "plugins"),
   home(".claude", "agents"),
   home(".claude", "skills"),
+  home(...APPLICATION_SUPPORT, "Claude", "claude_desktop_config.json"),
   home(".codex", "config.toml"),
   home(".codex", "hooks.json"),
   home(".codex", "prompts"),
@@ -235,6 +252,8 @@ function sourcePath(source) {
   return null;
 }
 
+const CLAUDE_DESKTOP_CONFIG = "claude_desktop_config.json";
+
 export function codeKind(source, instanceMatching = [], schemaVersion = 3) {
   if (source?.runsCode) return source.runsCode;
   const location = source?.location ?? {};
@@ -242,22 +261,27 @@ export function codeKind(source, instanceMatching = [], schemaVersion = 3) {
   const where = sourcePath(source);
   if (!where) return null;
   const components = pathComponents(where.path);
+  const last = components[components.length - 1] ?? "";
   const hit = (tables) => tables.some((table) => overlapsTable(components, table, instanceMatching));
   if (hit(SHELL_STARTUP)) return "shellStartup";
   if (hit(LAUNCH_ITEMS)) return "launchItem";
   if (hit(LOGIN_HOOK)) return "launchItem";
   if (hit(APP_EXTENSIONS) || components.some((c) => c.toLowerCase() === "nativemessaginghosts")) return "appExtension";
-  if (hit(AGENT_CONNECTIONS) || components[components.length - 1]?.toLowerCase() === "claude_desktop_config.json") return "agentConnection";
-  if (schemaVersion >= 2) {
-    if (hit(AGENT_RULES_DIRECTORIES)) return "agentRules";
-    const last = components[components.length - 1] ?? "";
-    if (where.kind === "file") {
-      if (isPlaceholder(last)) {
-        if (instanceMatching.some((glob) => AGENT_RULES_FILE_NAMES.some((name) => globMatches(glob, name)))) return "agentRules";
-      } else if (hasName(last, AGENT_RULES_FILE_NAMES)) return "agentRules";
-    } else if (Array.isArray(where.include) && where.include.some((glob) => AGENT_RULES_FILE_NAMES.some((name) => globMatches(glob, name)))) {
-      return "agentRules";
-    }
+  if (
+    hit(AGENT_CONNECTIONS) ||
+    last.toLowerCase() === CLAUDE_DESKTOP_CONFIG ||
+    (where.kind === "file" && isPlaceholder(last) && instanceMatching.some((glob) => globMatches(glob, CLAUDE_DESKTOP_CONFIG))) ||
+    (where.kind === "directory" && Array.isArray(where.include) && where.include.some((glob) => !isGenericIncludeGlob(glob) && globMatches(glob, CLAUDE_DESKTOP_CONFIG)))
+  ) {
+    return "agentConnection";
+  }
+  if (hit(AGENT_RULES_DIRECTORIES)) return "agentRules";
+  if (where.kind === "file") {
+    if (isPlaceholder(last)) {
+      if (instanceMatching.some((glob) => AGENT_RULES_FILE_NAMES.some((name) => globMatches(glob, name)))) return "agentRules";
+    } else if (hasName(last, AGENT_RULES_FILE_NAMES)) return "agentRules";
+  } else if (Array.isArray(where.include) && where.include.some((glob) => AGENT_RULES_FILE_NAMES.some((name) => globMatches(glob, name)))) {
+    return "agentRules";
   }
   return null;
 }
@@ -268,6 +292,7 @@ export function runsCode(source, instanceMatching = [], schemaVersion = 3) {
 
 export const KEYSTROKE_MODIFIERS = ["cmd", "shift", "alt", "ctrl"];
 export const KEYSTROKE_NAMED_KEYS = ["return", "escape", "tab", "space", "delete", "up", "down", "left", "right", "comma", "period", "slash"];
+const KEYSTROKE_NAVIGATION_KEYS = ["escape", "tab", "up", "down", "left", "right"];
 
 export function isValidKeystroke(keys) {
   if (typeof keys !== "string") return false;
@@ -276,7 +301,9 @@ export function isValidKeystroke(keys) {
   if (parts.length < 1 || parts.length > 3) return false;
   if (!(KEYSTROKE_NAMED_KEYS.includes(key) || /^[a-z0-9]$/.test(key))) return false;
   if (new Set(parts).size !== parts.length) return false;
-  return parts.every((mod) => KEYSTROKE_MODIFIERS.includes(mod));
+  if (!parts.every((mod) => KEYSTROKE_MODIFIERS.includes(mod))) return false;
+  if (!KEYSTROKE_NAVIGATION_KEYS.includes(key) && !parts.includes("cmd") && !parts.includes("ctrl")) return false;
+  return true;
 }
 
 export function parseKeyPath(text, { allowSpaces = true } = {}) {

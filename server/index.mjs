@@ -42,16 +42,35 @@ async function handle(message) {
   }
 }
 
+const MAX_LINE_BYTES = 2 * 1024 * 1024;
 let buffer = "";
+let discarding = false;
 let pending = Promise.resolve();
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", (chunk) => {
+  if (discarding) {
+    const nl = chunk.indexOf("\n");
+    if (nl < 0) return;
+    chunk = chunk.slice(nl + 1);
+    discarding = false;
+  }
+  if (Buffer.byteLength(buffer, "utf8") + Buffer.byteLength(chunk, "utf8") > MAX_LINE_BYTES && !chunk.includes("\n")) {
+    buffer = "";
+    discarding = true;
+    fail(null, -32600, "Request too large");
+    return;
+  }
   buffer += chunk;
   let newline = buffer.indexOf("\n");
   while (newline >= 0) {
-    const line = buffer.slice(0, newline).trim();
+    const raw = buffer.slice(0, newline);
     buffer = buffer.slice(newline + 1);
     newline = buffer.indexOf("\n");
+    if (Buffer.byteLength(raw, "utf8") > MAX_LINE_BYTES) {
+      fail(null, -32600, "Request too large");
+      continue;
+    }
+    const line = raw.trim();
     if (!line) continue;
     let message;
     try {
@@ -60,9 +79,18 @@ process.stdin.on("data", (chunk) => {
       fail(null, -32700, "Parse error");
       continue;
     }
+    if (message === null || typeof message !== "object" || Array.isArray(message)) {
+      fail(null, -32600, "Invalid Request");
+      continue;
+    }
     pending = pending.then(() => handle(message)).catch((error) => {
-      if (message.id !== undefined) fail(message.id, -32603, `Internal error: ${error.message}`);
+      if (message.id !== undefined && message.id !== null) fail(message.id, -32603, `Internal error: ${error.message}`);
     });
+  }
+  if (Buffer.byteLength(buffer, "utf8") > MAX_LINE_BYTES) {
+    buffer = "";
+    discarding = true;
+    fail(null, -32600, "Request too large");
   }
 });
 process.stdin.on("end", () => pending.then(() => process.exit(0)));

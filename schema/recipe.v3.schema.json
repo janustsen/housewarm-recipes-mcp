@@ -26,7 +26,7 @@
       "additionalProperties": false,
       "required": ["appPaths"],
       "properties": {
-        "appPaths": { "type": "array", "items": { "$ref": "#/$defs/path" } },
+        "appPaths": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/path" } },
         "instances": {
           "type": "object",
           "additionalProperties": false,
@@ -34,25 +34,25 @@
           "properties": {
             "name": { "$ref": "#/$defs/identifier" },
             "under": { "$ref": "#/$defs/path" },
-            "matching": { "type": "array", "items": { "$ref": "#/$defs/glob" } }
+            "matching": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/glob" } }
           }
         }
       }
     },
-    "allowlist": { "type": "array", "items": { "$ref": "#/$defs/path" } },
-    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } },
-    "capture": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/captureStep" } },
-    "diff": { "type": "array", "items": { "$ref": "#/$defs/diffStep" } },
+    "allowlist": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/path" } },
+    "sources": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/source" } },
+    "capture": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/captureStep" } },
+    "diff": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/diffStep" } },
     "apply": {
       "type": "object",
       "additionalProperties": false,
       "required": ["steps"],
       "properties": {
         "requiresAppClosed": { "type": "boolean" },
-        "steps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/applyStep" } }
+        "steps": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/applyStep" } }
       }
     },
-    "planRows": { "type": "array", "items": { "$ref": "#/$defs/planRow" } },
+    "planRows": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/planRow" } },
     "layout": { "$ref": "#/$defs/layout" },
     "partial": {
       "description": "Version 3. True when the recipe covers only part of the app, for example because only some of its settings are described.",
@@ -65,7 +65,7 @@
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
     },
     "path": { "type": "string", "minLength": 1, "maxLength": 300 },
-    "glob": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9._ *?-]+$" },
+    "glob": { "type": "string", "minLength": 1, "maxLength": 120, "pattern": "^[A-Za-z0-9._ *?-]+$" },
     "keyPath": {
       "description": "Dot-separated key names. A literal dot inside one key is written \\. ; * stands for one whole segment. At most 8 segments.",
       "type": "string",
@@ -155,8 +155,8 @@
           "required": ["path"],
           "properties": {
             "path": { "$ref": "#/$defs/path" },
-            "include": { "type": "array", "items": { "$ref": "#/$defs/glob" } },
-            "exclude": { "type": "array", "items": { "$ref": "#/$defs/glob" } }
+            "include": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/glob" } },
+            "exclude": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/glob" } }
           }
         },
         "preferences": {
@@ -170,8 +170,8 @@
           "additionalProperties": false,
           "required": ["read"],
           "properties": {
-            "read": { "type": "array", "items": { "$ref": "#/$defs/screenStep" } },
-            "write": { "type": "array", "items": { "$ref": "#/$defs/screenStep" } }
+            "read": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/screenStep" } },
+            "write": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/screenStep" } }
           }
         }
       }
@@ -210,8 +210,8 @@
         "kind": { "enum": ["config", "content"] },
         "format": { "enum": ["json", "toml", "plist", "sqlite", "text", "tree", "defaults", "fields", "keyValue"] },
         "location": { "$ref": "#/$defs/location" },
-        "fields": { "type": "array", "items": { "$ref": "#/$defs/keyPath" } },
-        "secretFields": { "type": "array", "items": { "$ref": "#/$defs/keyPath" } },
+        "fields": { "type": "array", "maxItems": 500, "items": { "$ref": "#/$defs/keyPath" } },
+        "secretFields": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/keyPath" } },
         "runsCode": { "enum": ["shellStartup", "launchItem", "agentConnection", "appExtension", "agentRules"] },
         "note": { "type": "string", "maxLength": 240 },
         "controls": { "$ref": "#/$defs/controls" },
@@ -220,6 +220,7 @@
         "categories": {
           "description": "Version 3. Maps a field pattern (a key path; * is one segment) to a category, for a source that mixes kinds.",
           "type": "object",
+          "maxProperties": 500,
           "additionalProperties": { "$ref": "#/$defs/category" }
         }
       }
@@ -240,7 +241,7 @@
       "properties": {
         "source": { "$ref": "#/$defs/identifier" },
         "by": { "enum": ["keys", "bytes", "names"] },
-        "ignore": { "type": "array", "items": { "$ref": "#/$defs/keyPath" } }
+        "ignore": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/keyPath" } }
       }
     },
     "applyStep": {

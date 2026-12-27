@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync, renameSync, existsSync, lstatSync } from "node:fs";
-import { basename, dirname, extname, isAbsolute, join, relative, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, parse, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SCHEMA, validateRecipe, validateRecipeBytes } from "./validate.mjs";
 import * as R from "./rules.mjs";
@@ -40,12 +40,47 @@ export function roots() {
 
 class ToolError extends Error {}
 
+function lstatOrNull(filePath) {
+  try {
+    return lstatSync(filePath);
+  } catch (error) {
+    if (error && (error.code === "ENOENT" || error.code === "ENOTDIR")) return null;
+    throw error;
+  }
+}
+
+function assertNoSymlinksUnderAllowed(candidate, allowed) {
+  const { root: fsRoot } = parse(candidate);
+  const segments = relative(fsRoot, candidate).split(/[\\/]/).filter(Boolean);
+  let current = fsRoot;
+  let insideRoot = allowed.includes(current);
+  for (const segment of segments) {
+    current = join(current, segment);
+    const stat = lstatOrNull(current);
+    if (!stat) break;
+    if (insideRoot) {
+      if (stat.isSymbolicLink()) throw new ToolError("recipe files cannot be symbolic links");
+      continue;
+    }
+    try {
+      const real = realpathSync(current);
+      if (allowed.includes(real)) insideRoot = true;
+    } catch (error) {
+      if (error && error.code === "ENOENT") break;
+      throw error;
+    }
+  }
+  const leafStat = lstatOrNull(candidate);
+  if (leafStat?.isSymbolicLink()) throw new ToolError("recipe files cannot be symbolic links");
+}
+
 function resolveInRoots(inputPath, { mustExist }) {
   if (typeof inputPath !== "string" || inputPath.length === 0) throw new ToolError("path is required");
   if (extname(inputPath).toLowerCase() !== ".json") throw new ToolError("recipe files end in .json");
   const allowed = roots();
   const candidates = isAbsolute(inputPath) ? [resolve(inputPath)] : allowed.map((root) => resolve(root, inputPath));
   for (const candidate of candidates) {
+    assertNoSymlinksUnderAllowed(candidate, allowed);
     let probe = candidate;
     while (!existsSync(probe) && dirname(probe) !== probe) probe = dirname(probe);
     const real = realpathSync(probe);
@@ -53,11 +88,20 @@ function resolveInRoots(inputPath, { mustExist }) {
     const finalPath = tail ? join(real, tail) : real;
     const inside = allowed.some((root) => finalPath === root || finalPath.startsWith(`${root}/`));
     if (!inside) continue;
-    if (mustExist && !existsSync(finalPath)) continue;
-    if (existsSync(finalPath) && lstatSync(finalPath).isSymbolicLink()) throw new ToolError("recipe files cannot be symbolic links");
+    if (extname(finalPath).toLowerCase() !== ".json") throw new ToolError("recipe files end in .json");
+    const finalStat = lstatOrNull(finalPath);
+    if (finalStat?.isSymbolicLink()) throw new ToolError("recipe files cannot be symbolic links");
+    if (mustExist && !finalStat) continue;
     return finalPath;
   }
   throw new ToolError(`path must be inside ${allowed.join(" or ")}${mustExist ? " and exist" : ""} (set HOUSEWARM_RECIPES_DIR to change where recipes are read and written)`);
+}
+
+function readRecipeFile(file) {
+  const stat = statSync(file);
+  if (!stat.isFile()) throw new ToolError("recipe path must be a regular file");
+  if (stat.size > MAX_READ_BYTES) throw new ToolError("file is larger than 1 MiB");
+  return readFileSync(file);
 }
 
 const text = (value) => JSON.stringify(value, null, 2);
@@ -153,7 +197,7 @@ export const TOOLS = [
         return { valid: result.valid, issues: withHints(result.issues) };
       }
       const file = resolveInRoots(args.path, { mustExist: true });
-      const result = validateRecipeBytes(readFileSync(file));
+      const result = validateRecipeBytes(readRecipeFile(file));
       return { valid: result.valid, path: file, issues: withHints(result.issues) };
     },
   },
@@ -169,8 +213,7 @@ export const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
     run(args) {
       const file = resolveInRoots(args.path, { mustExist: true });
-      if (statSync(file).size > MAX_READ_BYTES) throw new ToolError("file is larger than 1 MiB");
-      const bytes = readFileSync(file);
+      const bytes = readRecipeFile(file);
       const result = validateRecipeBytes(bytes);
       let recipe = null;
       try {
@@ -195,7 +238,7 @@ export const TOOLS = [
         overwrite: { type: "boolean", description: "Replace an existing file. Default false." },
       },
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     run(args) {
       const result = validateRecipe(args.recipe);
       if (!result.valid) return { written: false, valid: false, issues: withHints(result.issues) };
