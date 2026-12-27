@@ -42,6 +42,45 @@ test("an invalid recipe is not written and comes back with issues and hints", as
   assert.equal(existsSync(join(work, "bad.json")), false);
 });
 
+for (const fixture of ["v1-minimal", "v2-dashboard-layout"]) {
+  test(`${fixture} stays readable but cannot be created or used for overwrite`, async () => {
+    const path = `${fixture}.json`;
+    const bytes = readFileSync(new URL(`../conformance/valid/${path}`, import.meta.url));
+    const recipe = JSON.parse(bytes);
+    assert.equal(structured(await callTool("recipe_validate", { recipe })).valid, true);
+
+    const result = structured(await callTool("recipe_write", { path, recipe }));
+    assert.equal(result.written, false);
+    assert.equal(result.valid, false);
+    assert.equal(result.issues[0].code, "unsupportedSchemaVersion");
+    assert.equal(result.issues[0].path, "schemaVersion");
+    assert.match(result.issues[0].hint, /schemaVersion 3/);
+    assert.equal(existsSync(join(work, path)), false);
+
+    writeFileSync(join(work, path), bytes);
+    assert.equal(structured(await callTool("recipe_read", { path })).valid, true);
+    const changed = { ...recipe, id: "com.example.Changed" };
+    const overwrite = structured(await callTool("recipe_write", { path, recipe: changed, overwrite: true }));
+    assert.equal(overwrite.written, false);
+    assert.deepEqual(readFileSync(join(work, path)), bytes);
+  });
+}
+
+test("v3 writes still enforce credential, plan row and keystroke rules", async () => {
+  for (const [fixture, code] of [
+    ["credential-path", "credentialPath"],
+    ["code-file-no-plan-row-agent-connection", "codeFileWithoutPlanRow"],
+    ["literal-keystroke", "unsafeScreenStep"],
+  ]) {
+    const path = `${fixture}.json`;
+    const recipe = JSON.parse(readFileSync(new URL(`../conformance/invalid/${path}`, import.meta.url)));
+    const result = structured(await callTool("recipe_write", { path, recipe }));
+    assert.equal(result.written, false);
+    assert.ok(result.issues.some((issue) => issue.code === code), fixture);
+    assert.equal(existsSync(join(work, path)), false);
+  }
+});
+
 test("an existing file is only replaced with overwrite", async () => {
   const again = await callTool("recipe_write", { path: "recipes/com.example.Journal.json", recipe: sample });
   assert.equal(again.isError, true);
