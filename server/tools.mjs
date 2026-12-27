@@ -228,13 +228,13 @@ export const TOOLS = [
   {
     name: "recipe_write",
     description:
-      "Write a recipe to a .json file in the recipes directory. The recipe is validated first and nothing is written if it has any issue. Existing files are only replaced when overwrite is true. The file is written as 2-space JSON with a trailing newline, atomically.",
+      "Write a schema version 3 recipe to a .json file in the recipes directory. The recipe is validated first and nothing is written if it has any issue. Existing files are only replaced when overwrite is true. The file is written as 2-space JSON with a trailing newline, atomically.",
     inputSchema: {
       type: "object",
       required: ["path", "recipe"],
       properties: {
         path: { type: "string", description: "Destination .json path inside the recipes directory. Library files are named <bundle identifier>.json." },
-        recipe: { type: "object", description: "The recipe as a JSON object." },
+        recipe: { type: "object", required: ["schemaVersion"], properties: { schemaVersion: { const: 3 } } },
         overwrite: { type: "boolean", description: "Replace an existing file. Default false." },
       },
     },
@@ -242,6 +242,10 @@ export const TOOLS = [
     run(args) {
       const result = validateRecipe(args.recipe);
       if (!result.valid) return { written: false, valid: false, issues: withHints(result.issues) };
+      if (args.recipe.schemaVersion !== 3) {
+        const issue = { code: "unsupportedSchemaVersion", path: "schemaVersion", message: "recipe_write requires schemaVersion 3" };
+        return { written: false, valid: false, issues: withHints([issue]) };
+      }
       const file = resolveInRoots(args.path, { mustExist: false });
       if (existsSync(file) && args.overwrite !== true) throw new ToolError(`${file} exists; pass overwrite: true to replace it`);
       const body = `${JSON.stringify(args.recipe, null, 2)}\n`;

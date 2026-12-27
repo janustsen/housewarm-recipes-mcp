@@ -33,7 +33,7 @@
   "tools": [
     { "name": "recipe_validate", "description": "Check a recipe against the schema and every rule of the format." },
     { "name": "recipe_read", "description": "Read a recipe file with its issues and a summary." },
-    { "name": "recipe_write", "description": "Validate a recipe and write it as a .json file." },
+    { "name": "recipe_write", "description": "Validate a version 3 recipe and write it as a .json file." },
     { "name": "recipe_scaffold", "description": "Draft a valid starting recipe for one settings file, folder or preferences domain." },
     { "name": "recipe_examples", "description": "List or return the bundled example recipes." },
     { "name": "recipe_schema", "description": "Return the JSON Schema for a version 3 recipe." }
