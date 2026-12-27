@@ -10,7 +10,7 @@ A **recipe** is a small JSON file that says where an app keeps its settings (a c
 |---|---|
 | `recipe_validate` | Checks a recipe (object or file) against the schema and every rule of the format: references, paths, allowlist, credential locations, code-running files, user values. Returns issues with a code, a path and a hint for fixing each. |
 | `recipe_read` | Opens a recipe file in the recipes directory and returns it with its issues and a summary of its sources and categories. |
-| `recipe_write` | Validates a recipe and writes it as `.json`. Nothing is written if there is any issue; existing files are replaced only with `overwrite: true`. |
+| `recipe_write` | Validates and saves v3 recipes as `.json`. Versions 1 and 2 remain readable and validatable. Existing files are replaced only with `overwrite: true`. |
 | `recipe_scaffold` | Drafts a valid recipe for one settings file, folder or preferences domain. |
 | `recipe_examples` | Lists and returns six worked example recipes. |
 | `recipe_schema` | Returns the JSON Schema for a version 3 recipe. |

@@ -14,7 +14,7 @@ The `housewarm-recipes` MCP server gives you these tools:
 | `recipe_examples` | See a worked recipe close to the app you are describing. Start here. |
 | `recipe_scaffold` | Draft a valid starting recipe for one settings file, folder or preferences domain. |
 | `recipe_validate` | Check a recipe object or file; each issue has a code, a path and a hint. |
-| `recipe_write` | Save a recipe. It validates first and refuses anything with issues. |
+| `recipe_write` | Save a validated version 3 recipe. Versions 1 and 2 are read-only. |
 | `recipe_read` | Open a recipe file with its issues and a summary. |
 | `recipe_schema` | Get the JSON Schema. |
 
